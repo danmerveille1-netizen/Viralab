@@ -1,0 +1,14 @@
+{
+  "name": "viralab-3d-saas",
+  "version": "4.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  },
+  "description": "ViraLab SaaS avec génération vidéo motion graphics et narration vocale eSpeak NG hors ligne, sans frais d’API en mode gratuit"
+}

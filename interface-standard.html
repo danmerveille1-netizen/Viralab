@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ViraLab 3D SaaS — Studio Vidéo IA (Max 7 min)</title>
+  <style>
+    :root { --bg:#080811; --card:#121222; --in:#1a1a30; --bd:rgba(255,255,255,.1); --txt:#f4f4f8; --mut:#9ca3af; --p:#7c3aed; --a:#06b6d4; --ok:#10b981; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:radial-gradient(circle at top right,#1f1244,var(--bg) 50%); color:var(--txt); padding:16px; min-height:100vh; }
+    .wrap { max-width:960px; margin:0 auto; }
+    .card { background:var(--card); border:1px solid var(--bd); border-radius:16px; padding:18px; margin-bottom:16px; }
+    header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
+    .badge { padding:5px 12px; border-radius:999px; font-size:.78rem; font-weight:700; background:rgba(6,182,212,.15); color:#67e8f9; border:1px solid rgba(6,182,212,.3); }
+    .badge.admin { background:rgba(16,185,129,.2); color:#6ee7b7; border-color:rgba(16,185,129,.4); }
+    input, textarea, select { width:100%; background:var(--in); border:1px solid var(--bd); border-radius:10px; color:var(--txt); padding:11px; font-size:.94rem; margin-bottom:10px; font-family:inherit; }
+    textarea { min-height:140px; }
+    button { border:none; border-radius:11px; padding:11px 16px; font-weight:700; color:#fff; cursor:pointer; background:linear-gradient(135deg,var(--p),var(--a)); }
+    button.sec { background:var(--in); border:1px solid var(--bd); }
+    button:disabled { opacity:.5; }
+    .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
+    .price-card { background:var(--in); border:1px solid var(--bd); border-radius:14px; padding:14px; text-align:center; }
+    .price { font-size:1.7rem; font-weight:800; color:#67e8f9; margin:6px 0; }
+    .cat-box { margin-bottom:12px; border:1px solid var(--bd); border-radius:12px; padding:10px; background:rgba(255,255,255,.02); }
+    .feat-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:8px; margin-top:8px; }
+    .feat-item { display:flex; align-items:center; gap:8px; background:var(--in); padding:8px 10px; border-radius:8px; font-size:.82rem; cursor:pointer; }
+    .feat-item input { width:auto; margin:0; }
+    .bar { height:10px; background:var(--in); border-radius:999px; overflow:hidden; margin:10px 0; }
+    .fill { height:100%; width:0%; background:linear-gradient(90deg,var(--p),var(--a)); transition:width .3s; }
+    video { width:100%; max-height:440px; border-radius:12px; background:#000; margin-top:10px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>ViraLab 3D Studio IA</h1>
+      <p style="font-size:.82rem;color:var(--mut);" id="userInfo">Non connecté</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span class="badge" id="statusBadge">60 Fonctions IA</span>
+      <button class="sec" id="btnLogout" style="display:none;padding:6px 12px;">Déconnexion</button>
+    </div>
+  </header>
+
+  <!-- CONNEXION / INSCRIPTION -->
+  <section id="authView" class="card">
+    <h2 style="margin-bottom:12px;">Connexion ou Inscription</h2>
+    <input id="authEmail" type="email" placeholder="Votre email" />
+    <input id="authPass" type="password" placeholder="Mot de passe (6+ caractères)" />
+    <input id="authAdminKey" type="password" placeholder="Clé secrète Propriétaire (laisser vide si client)" />
+    <div style="display:flex;gap:10px;">
+      <button id="btnLogin" style="flex:1;">Se connecter</button>
+      <button id="btnRegister" class="sec" style="flex:1;">Créer un compte</button>
+    </div>
+  </section>
+
+  <!-- TARIFS (POUR LES CLIENTS NON ABONNÉS) -->
+  <section id="pricingView" class="card" style="display:none;">
+    <h2 style="margin-bottom:8px;">Choisissez votre abonnement</h2>
+    <p style="font-size:.85rem;color:var(--mut);margin-bottom:14px;">Accès illimité au studio IA (vidéos jusqu'à 7 min + 60 outils viraux).</p>
+    <div class="grid-3">
+      <div class="price-card">
+        <strong>Semaine</strong>
+        <div class="price">5 $</div>
+        <p style="font-size:.8rem;color:var(--mut);margin-bottom:10px;">Valable 7 jours</p>
+        <button onclick="payPlan('week')">Payer 5$ / semaine</button>
+      </div>
+      <div class="price-card" style="border-color:var(--a);">
+        <strong>Mois (Populaire)</strong>
+        <div class="price">15 $</div>
+        <p style="font-size:.8rem;color:var(--mut);margin-bottom:10px;">Valable 30 jours</p>
+        <button onclick="payPlan('month')">Payer 15$ / mois</button>
+      </div>
+      <div class="price-card">
+        <strong>An (Économique)</strong>
+        <div class="price">25 $</div>
+        <p style="font-size:.8rem;color:var(--mut);margin-bottom:10px;">Valable 365 jours</p>
+        <button onclick="payPlan('year')">Payer 25$ / an</button>
+      </div>
+    </div>
+    <div style="margin-top:16px;border-top:1px solid var(--bd);padding-top:14px;">
+      <label>Vous avez déjà un code d'activation (Mobile Money / PayPal) ?</label>
+      <div style="display:flex;gap:8px;">
+        <input id="redeemInput" placeholder="Ex: V3D-MONTH-A1B2C3" style="margin:0;" />
+        <button id="btnRedeem" style="width:auto;">Activer</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANNEAU ADMIN GRATUIT (VISIBLE UNIQUEMENT PAR VOUS) -->
+  <section id="adminView" class="card" style="display:none;">
+    <h3 style="margin-bottom:8px;">👑 Espace Propriétaire (Accès 100% Gratuit)</h3>
+    <p style="font-size:.82rem;color:var(--mut);margin-bottom:10px;">Générez un code d'abonnement après paiement d'un client :</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="sec" onclick="genCode('week')">+ Code 5$ (1 Semaine)</button>
+      <button class="sec" onclick="genCode('month')">+ Code 15$ (1 Mois)</button>
+      <button class="sec" onclick="genCode('year')">+ Code 25$ (1 An)</button>
+    </div>
+    <p id="generatedCodeBox" style="margin-top:10px;font-weight:700;color:#6ee7b7;"></p>
+  </section>
+
+  <!-- STUDIO PRINCIPAL -->
+  <section id="studioView" style="display:none;">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3>✍️ 1. Écrivez votre script (l'IA fait le reste)</h3>
+        <span id="estimateInfo" style="font-size:.8rem;color:var(--mut);">0 mots</span>
+      </div>
+      <textarea id="scriptInput" placeholder="Écrivez votre script ici... L'IA va créer les scènes, les textes viraux, les hashtags et la vidéo MP4 jusqu'à 7 minutes."></textarea>
+
+      <div class="grid-3">
+        <div>
+          <label>Plateforme</label>
+          <select id="platformSelect">
+            <option value="tiktok">TikTok / Reels (9:16)</option>
+            <option value="youtube">YouTube (16:9)</option>
+            <option value="facebook">Facebook (1:1)</option>
+          </select>
+        </div>
+        <div>
+          <label>Durée max (plafond 7 min)</label>
+          <select id="durationSelect">
+            <option value="60">Max 1 minute</option>
+            <option value="180">Max 3 minutes</option>
+            <option value="300">Max 5 minutes</option>
+            <option value="420" selected>Max 7 minutes (420s)</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:end;padding-bottom:10px;">
+          <button id="btnCreateVideo" style="width:100%;">🚀 Créer ma vidéo IA</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LES 60 FONCTIONNALITÉS -->
+    <div class="card">
+      <h3 style="margin-bottom:6px;">🛠️ 2. Catalogue des 60 fonctionnalités IA & Studio</h3>
+      <p style="font-size:.82rem;color:var(--mut);margin-bottom:12px;">Cochez les options à appliquer automatiquement à votre vidéo :</p>
+      <div id="featuresContainer"></div>
+    </div>
+
+    <div id="jobCard" class="card" style="display:none;">
+      <strong id="jobStep">Préparation...</strong>
+      <div class="bar"><div class="fill" id="jobFill"></div></div>
+      <div id="jobOutput"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const FEATURES_CATALOG = {
+    "1. Cerveau IA & Scénario (10)": [
+      ["ai_hook3s","Hook choc 3s",true],["ai_story","Storytelling émotionnel",false],["ai_aida","Structure vente AIDA",false],
+      ["ai_edu","Format éducatif clair",true],["ai_podcast","Style narration podcast",false],["ai_anti_boredom","Relances anti-ennui",true],
+      ["ai_chapters","Chapitrage auto YouTube",false],["ai_tr_en","Traduire en Anglais",false],["ai_tr_es","Traduire en Espagnol",false],
+      ["ai_trends","Mots-clés tendance 2026",true]
+    ],
+    "2. Visuels 3D, Formats & Filtres (10)": [
+      ["ratio_tiktok","Format TikTok 9:16",false],["ratio_youtube","Format YouTube 16:9",false],["ratio_facebook","Format Facebook 1:1",false],
+      ["ratio_insta","Format Insta 4:5",false],["fx_dark","Filtre Cinéma Sombre",true],["fx_neon","Filtre Néon Saturé",false],
+      ["fx_zoom","Zoom lent dynamique",true],["fx_split","Style Split-Screen",false],["fx_glow","Cadre lumineux",false],
+      ["no_watermark","Sans filigrane (Pro)",true]
+    ],
+    "3. Sous-titres & Typographie (10)": [
+      ["sub_center","Sous-titres centrés",false],["sub_bottom","Sous-titres en bas",true],["sub_box","Fond noir haute lisibilité",true],
+      ["sub_yellow","Couleur Jaune Viral",false],["sub_cyan","Couleur Cyan Néon",false],["sub_upper","Texte MAJUSCULES",false],
+      ["sub_short","Phrases courtes (5 mots)",true],["sub_emojis","Émojis contextuels auto",true],["sub_bold","Police Impact Gras",true],
+      ["sub_shadow","Ombre portée texte",false]
+    ],
+    "4. Rythme, Audio & Voix (10)": [
+      ["pace_fast","Rythme rapide (4-8s)",true],["pace_calm","Rythme posé (12-20s)",false],["aud_lufs","Normalisation -14 LUFS",false],
+      ["aud_fade","Fondu entrée/sortie",false],["aud_silence","Suppression des blancs",false],["aud_tts","Script optimisé Voix Off",true],
+      ["aud_sfx","Marqueurs bruitages SFX",false],["aud_jingle","Intro Jingle 2s",false],["aud_music","Indication musique fond",true],
+      ["aud_cta","Appel à l'action audio",true]
+    ],
+    "5. Croissance YouTube, TikTok & Facebook (10)": [
+      ["seo_ab","3 Titres A/B YouTube",true],["seo_desc","Description SEO longue",true],["seo_tags","15 Hashtags viraux",true],
+      ["seo_tiktok","Légende courte TikTok",true],["seo_fb","Post engageant Facebook",true],["seo_thumb","Prompt Miniature cliquable",true],
+      ["seo_time","Meilleure heure publication",false],["seo_score","Score de viralité /100",true],["seo_safe","Vérif règles plateformes",true],
+      ["seo_pin","Commentaire épinglé auto",true]
+    ],
+    "6. Studio Pro, Limite 7 min & Export (10)": [
+      ["exp_7min","Déblocage 7 min (420s)",true],["exp_fast","Encodage FastStart Web",true],["exp_1080","Qualité Full HD",true],
+      ["export_fast","Rendu Turbo UltraFast",false],["pro_draft","Sauvegarde brouillon auto",true],["pro_txt","Export Pack Texte (.txt)",true],
+      ["pro_words","Estimateur mots/durée",true],["pro_history","Historique local",true],["pro_multi","Adaptation multi-réseaux",true],
+      ["pro_unlimited","Accès Cloud 24/7",true]
+    ]
+  };
+
+  let token = localStorage.getItem("v3d_token") || "";
+  const container = document.getElementById("featuresContainer");
+  Object.entries(FEATURES_CATALOG).forEach(([cat, items]) => {
+    const box = document.createElement("div");
+    box.className = "cat-box";
+    box.innerHTML = `<strong>${cat}</strong><div class="feat-grid">${items.map(([id, label, def]) =>
+      `<label class="feat-item"><input type="checkbox" value="${id}" ${def ? "checked" : ""}/> ${label}</label>`
+    ).join("")}</div>`;
+    container.appendChild(box);
+  });
+
+  const scriptInput = document.getElementById("scriptInput");
+  scriptInput.value = localStorage.getItem("v3d_draft") || "";
+  scriptInput.addEventListener("input", () => {
+    localStorage.setItem("v3d_draft", scriptInput.value);
+    const words = scriptInput.value.trim().split(/\s+/).filter(Boolean).length;
+    document.getElementById("estimateInfo").textContent = `${words} mots (~${Math.min(420, Math.round(words / 2.3))}s estimées)`;
+  });
+
+  async function api(url, opts = {}) {
+    const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const r = await fetch(url, { ...opts, headers });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Erreur serveur");
+    return d;
+  }
+
+  async function refreshUser() {
+    if (!token) return showLoggedOut();
+    try {
+      const me = await api("/api/auth/me");
+      document.getElementById("authView").style.display = "none";
+      document.getElementById("btnLogout").style.display = "inline-block";
+      document.getElementById("userInfo").textContent = me.isAdmin
+        ? `${me.email} — Propriétaire (Gratuit à vie)`
+        : `${me.email} — ${me.active ? "Abonnement actif" : "Aucun abonnement actif"}`;
+      const badge = document.getElementById("statusBadge");
+      badge.textContent = me.isAdmin ? "ADMIN GRATUIT" : (me.active ? "PRO ACTIF" : "INACTIF");
+      badge.className = me.isAdmin ? "badge admin" : "badge";
+
+      document.getElementById("adminView").style.display = me.isAdmin ? "block" : "none";
+      document.getElementById("pricingView").style.display = me.active ? "none" : "block";
+      document.getElementById("studioView").style.display = me.active ? "block" : "none";
+    } catch {
+      localStorage.removeItem("v3d_token");
+      token = "";
+      showLoggedOut();
+    }
+  }
+
+  function showLoggedOut() {
+    document.getElementById("authView").style.display = "block";
+    document.getElementById("pricingView").style.display = "none";
+    document.getElementById("adminView").style.display = "none";
+    document.getElementById("studioView").style.display = "none";
+    document.getElementById("btnLogout").style.display = "none";
+  }
+
+  async function doAuth(endpoint) {
+    try {
+      const d = await api(endpoint, {
+        method: "POST",
+        body: JSON.stringify({
+          email: document.getElementById("authEmail").value,
+          password: document.getElementById("authPass").value,
+          adminKey: document.getElementById("authAdminKey").value,
+        }),
+      });
+      token = d.token;
+      localStorage.setItem("v3d_token", token);
+      refreshUser();
+    } catch (e) { alert(e.message); }
+  }
+
+  document.getElementById("btnLogin").onclick = () => doAuth("/api/auth/login");
+  document.getElementById("btnRegister").onclick = () => doAuth("/api/auth/register");
+  document.getElementById("btnLogout").onclick = () => { localStorage.removeItem("v3d_token"); token = ""; refreshUser(); };
+
+  window.payPlan = async (plan) => {
+    try {
+      const d = await api("/api/billing/checkout", { method: "POST", body: JSON.stringify({ plan }) });
+      if (d.mode === "stripe") location.href = d.url;
+      else alert(d.message);
+    } catch (e) { alert(e.message); }
+  };
+
+  window.genCode = async (plan) => {
+    const d = await api("/api/admin/generate-code", { method: "POST", body: JSON.stringify({ plan }) });
+    document.getElementById("generatedCodeBox").textContent = `Code généré (${d.plan.priceUsd}$) : ${d.code}`;
+  };
+
+  document.getElementById("btnRedeem").onclick = async () => {
+    try {
+      const d = await api("/api/billing/redeem", {
+        method: "POST",
+        body: JSON.stringify({ code: document.getElementById("redeemInput").value }),
+      });
+      alert(d.message);
+      refreshUser();
+    } catch (e) { alert(e.message); }
+  };
+
+  document.getElementById("btnCreateVideo").onclick = async () => {
+    const features = [...document.querySelectorAll("#featuresContainer input:checked")].map((i) => i.value);
+    const btn = document.getElementById("btnCreateVideo");
+    const jobCard = document.getElementById("jobCard");
+    jobCard.style.display = "block";
+    btn.disabled = true;
+    try {
+      const { jobId } = await api("/api/create-video", {
+        method: "POST",
+        body: JSON.stringify({
+          script: scriptInput.value,
+          platform: document.getElementById("platformSelect").value,
+          maxDurationSeconds: Number(document.getElementById("durationSelect").value),
+          features,
+        }),
+      });
+      const timer = setInterval(async () => {
+        const j = await api(`/api/jobs/${jobId}`);
+        document.getElementById("jobFill").style.width = (j.progress || 0) + "%";
+        document.getElementById("jobStep").textContent = j.step;
+        if (j.status === "done") {
+          clearInterval(timer);
+          btn.disabled = false;
+          const s = j.social || {};
+          document.getElementById("jobOutput").innerHTML = `
+            <video controls src="${j.downloadUrl}"></video>
+            <p style="margin-top:8px;"><strong>Score Viral estimé :</strong> ${j.viralScore}/100 • <strong>Durée :</strong> ${j.duration}s</p>
+            <p style="margin-top:6px;font-size:.86rem;"><strong>YouTube :</strong> ${(s.youtubeTitles || []).join(" | ")}</p>
+            <p style="font-size:.86rem;"><strong>TikTok :</strong> ${s.tiktokCaption || ""}</p>
+            <p style="font-size:.86rem;"><strong>Facebook :</strong> ${s.facebookPost || ""}</p>
+            <p style="font-size:.86rem;"><strong>Hashtags :</strong> ${(s.hashtags || []).join(" ")}</p>
+            <a href="${j.downloadUrl}" style="display:inline-block;margin-top:10px;padding:10px 16px;background:var(--ok);color:#fff;border-radius:10px;text-decoration:none;font-weight:700;">⬇️ Télécharger la vidéo MP4</a>
+          `;
+        } else if (j.status === "error") {
+          clearInterval(timer);
+          btn.disabled = false;
+        }
+      }, 2000);
+    } catch (e) {
+      btn.disabled = false;
+      document.getElementById("jobStep").textContent = "❌ " + e.message;
+    }
+  };
+
+  refreshUser();
+</script>
+</body>
+</html>
